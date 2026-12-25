@@ -1277,7 +1277,7 @@
 
         <h2>1. Objetivo</h2>
         <p>
-            El objetivo es que un robot con láser recorra por sí solo una nave que no conoce y construya su mapa. El mapa es una rejilla de ocupación: cada celda guarda la probabilidad de que haya un obstáculo, y esa probabilidad se actualiza con la regla de Bayes en cada lectura. Después se repite el recorrido usando una odometría con ruido para ver cómo afecta al resultado.
+            El objetivo es que un robot con láser recorra por sí solo una nave que no conoce y construya su mapa. El mapa es una rejilla de ocupación: cada celda guarda la probabilidad de que haya un obstáculo, y esa probabilidad se actualiza con la regla de Bayes en cada lectura. Después se repite el recorrido usando la odometría, con dos niveles de ruido, para ver cómo afecta al resultado.
         </p>
 
         <h2>2. Mapeado y Exploración</h2>
@@ -1357,12 +1357,19 @@
 
         <h3>3.5. Repetición con Ruido en la Odometría</h3>
         <p>
-            El mapa se construye suponiendo que la pose del robot es correcta. En la segunda ejecución se usa el mundo con más ruido y la posición de <code>HAL.getOdom()</code>, tanto para mapear como para navegar. El mapa deja de encajar consigo mismo: los pasillos salen torcidos y las paredes, dobles. Como el robot también planifica con ese mapa, a los 7 minutos no encontró ninguna frontera alcanzable y dio por terminada la exploración con media nave sin ver. En ese momento la posición estimada estaba a 6,7 m de la real y girada 34°.
+            El mapa se construye suponiendo que la pose del robot es correcta. Para ver cuánto depende de ella, la misma exploración se repite usando la posición de <code>HAL.getOdom()</code>, tanto para mapear como para navegar, con el nivel de ruido bajo y con el alto:
+        </p>
+        <ul>
+            <li><strong>Ruido bajo:</strong> El robot recorre la nave completa y el mapa se reconoce, pero sale girado unos 7°. La deriva cambia durante el recorrido, así que cada zona queda dibujada con un giro distinto: hay estanterías con forma de cuña, y la superficie libre sale mayor que la real. La posición estimada llegó a estar a 8,7 m de la verdadera.</li>
+            <li><strong>Ruido alto:</strong> El mapa deja de encajar consigo mismo: los pasillos salen torcidos y las paredes, dobles. Como el robot también planifica con ese mapa, a los 7 minutos no encontró ninguna frontera alcanzable y dio por terminada la exploración con media nave sin ver. En ese momento la posición estimada estaba a 6,7 m de la real y girada 34°.</li>
+        </ul>
+        <p>
+            La deriva es aleatoria y cada ejecución da un mapa distinto: los números de la tabla son de una sola repetición de cada caso.
         </p>
 
         <figure class="diagram">
             <img src="mapasP5.png" alt="Comparación de los dos mapas" style="max-width:100%;height:auto;border:1px solid #d0d0d0;" />
-            <figcaption>Figura 2. Mapa de la nave con la posición exacta (arriba) y con la odometría de ruido alto (abajo). Blanco es libre, negro es ocupado y gris es desconocido.</figcaption>
+            <figcaption>Figura 2. Mapa de la nave con la posición exacta (arriba), con la odometría de ruido bajo (centro) y con la de ruido alto (abajo). Blanco es libre, negro es ocupado y gris es desconocido.</figcaption>
         </figure>
 
 
@@ -1371,6 +1378,7 @@
                 <tr>
                     <th></th>
                     <th>Posición exacta</th>
+                    <th>Odometría con ruido bajo</th>
                     <th>Odometría con ruido alto</th>
                 </tr>
             </thead>
@@ -1378,16 +1386,19 @@
                 <tr>
                     <td>Tiempo de exploración</td>
                     <td>1239 s</td>
+                    <td>1100 s</td>
                     <td>422 s</td>
                 </tr>
                 <tr>
                     <td>Superficie libre detectada</td>
                     <td>1269 m²</td>
+                    <td>1403 m²</td>
                     <td>534 m²</td>
                 </tr>
                 <tr>
                     <td>Error de posición al final</td>
                     <td>0 m</td>
+                    <td>8,5 m</td>
                     <td>6,7 m</td>
                 </tr>
             </tbody>
